@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuclear Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, precise and sober, like a weapons-effects reference
+   IDEA a national-lab technical manual: cutaway schematics, program ledger, effects plotter
+   PICTURE bureau: large numbered cutaway; lab: overhead effects plot over a generated city
+   COLOUR white or graphite ground, ink, fissile red-orange, Cherenkov blue, fireball yellow
+   TYPE IBM Plex Sans Condensed + IBM Plex Sans
+   LAYOUT dark tab band; figure-led two-column views that stack picture-first on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#0d1117,#e6edf3);--mute:light-dark(#4a5563,#9aa8b6);--line:light-dark(#d5dbe2,#243140);--panel:light-dark(#f3f5f7,#121a23);--cher:light-dark(#1b55f2,#6ea2ff);--fire:light-dark(#d9400c,#ff6a2b);--band:#0e141b;--bandink:#e6edf3;--land:light-dark(#eef0eb,#141a21);--blk:light-dark(#d2d6cd,#29323c);--road:light-dark(#ffffff,#3b4653);--water:light-dark(#b7d1ea,#173250);--foam:light-dark(#fbf0dc,#2a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(24px,2.6vw,32px)}h3{font-size:20px}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.lede{color:var(--mute);max-width:66ch;margin:10px 0 0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--fire);border-color:var(--fire);color:#fff}.btn.pri{background:var(--cher);border-color:var(--cher);color:#fff}
+:focus-visible{outline:3px solid var(--cher);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bandink);position:sticky;top:0;z-index:5}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:8px max(4vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px/1 "IBM Plex Sans Condensed",sans-serif;color:#fff;text-decoration:none}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs a{color:#b9c3ce;text-decoration:none;padding:0 14px;border-radius:8px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{color:#fff}.tabs a[aria-current=page]{background:#1f2a36;color:#fff;box-shadow:inset 0 -3px 0 #ff6a2b}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="#bureau"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#6ea2ff" stroke-width="2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#ff6a2b" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="#ffd23f"/></svg>Nuclear Lab</a>
+  <nav class="tabs" aria-label="Sections"><a href="#primer">Primer</a><a href="#bureau">Design bureau</a><a href="#lab">Detonation lab</a><a href="#record">Test record</a></nav>
+</div></header>
+
+<!-- ============ DESIGN BUREAU ============ -->
+<style>
+.archs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:22px 0 18px}
+.arch{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;min-height:64px}
+.arch b{display:block;font:700 17px/1.15 "IBM Plex Sans Condensed",sans-serif}.arch span{font-size:13px;color:var(--mute)}
+.arch[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.arch[aria-selected=true] span{color:inherit;opacity:.75}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.cutwrap{background:var(--panel);border-radius:14px;padding:12px}
+#cutsvg{width:100%;height:auto;display:block}
+.case{fill:var(--bg);stroke:var(--ink);stroke-width:3}.fin{fill:none;stroke:var(--ink);stroke-width:3}
+.he{fill:#e8a23a}.he2{fill:#cf8524}.det{fill:var(--ink)}.push{fill:#b9c3cd}.tamp{fill:#7a8695}.fis{fill:var(--fire)}.init{fill:#ffd23f}.gas{fill:#9fd0ff}.fus{fill:var(--cher)}.foam{fill:var(--foam)}.prop{fill:#a98b5a}.barrel{fill:var(--panel);stroke:var(--ink);stroke-width:2}.elec{fill:#5c6b7a}.plug{fill:var(--fire)}.rcase{fill:none;stroke:#7a8695;stroke-width:6}
+#cutsvg [data-p]{transition:opacity .25s}.cut.hl [data-p]{opacity:.16}.cut.hl [data-p].on{opacity:1}
+.mk line{stroke:var(--mute);stroke-width:1.5}.mk circle.b{fill:var(--ink)}.mk circle.d{fill:var(--ink)}.mk text{fill:var(--bg);font:600 15px "IBM Plex Sans",sans-serif;text-anchor:middle}
+.key{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:15px}
+.key li{display:flex;gap:8px;align-items:baseline;cursor:default;padding:2px 0}.key i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:13px;font-weight:600}
+.bside h2{margin-bottom:8px}.bside>p{margin:0 0 14px}
+.steps{list-style:none;padding:0;margin:0 0 6px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 10px;border-radius:10px;cursor:pointer}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:2px solid var(--fire);display:grid;place-items:center;font-weight:600;color:var(--fire)}
+.steps li:hover,.steps li.cur{background:var(--panel)}.steps li.cur::before{background:var(--fire);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.facts{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}.facts th{text-align:left;font-weight:600;padding:8px 12px 8px 0;vertical-align:top;width:34%;border-top:1px solid var(--line)}.facts td{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:900px){.archs{grid-template-columns:repeat(3,minmax(0,1fr))}.bgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.archs{grid-template-columns:repeat(2,minmax(0,1fr))}.key{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="view" id="v-bureau">
+ <div class="band"><div class="wrap">
+  <h1>Design bureau</h1>
+  <p class="lede">Five real weapon architectures, from the 1945 gun device to the modern missile warhead. Pick one to see how it works, then run a development program and send the result to the detonation lab.</p>
+  <div class="archs" role="tablist" id="archs"></div>
+  <div class="bgrid">
+   <figure class="cut" id="cut" style="margin:0">
+    <div class="cutwrap"><svg id="cutsvg" viewBox="0 0 640 400" role="img" aria-label="Cutaway schematic"></svg></div>
+    <ol class="key" id="key"></ol>
+   </figure>
+   <div class="bside">
+    <h2 id="aname"></h2>
+    <p id="alede"></p>
+    <ol class="steps" id="asteps"></ol>
+    <div class="row"><button class="btn" id="play" type="button">Play the sequence</button><span style="font-size:13px;color:var(--mute)">Schematic only: shapes and proportions are illustrative.</span></div>
+    <table class="facts" id="afacts"></table>
+   </div>
+  </div>
+ </div></div>
+
+<style>
+.prog{background:var(--panel)}
+.pgrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,300px);gap:24px;margin-top:18px;align-items:start}
+.pctl{display:grid;gap:12px}.pctl label{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+select,input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--fire);min-height:32px}
+.stages{display:grid;gap:6px}
+.stg{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.stg .tr{height:14px;border-radius:7px;background:var(--bg);overflow:hidden}.stg .tr i{display:block;height:100%;width:0;background:var(--cher);transition:width .6s}
+.stg.skip{opacity:.4}.stg.fail .tr i{background:var(--fire)}.stg .y{text-align:right}
+.log{list-style:none;margin:14px 0 0;padding:0;font-size:15px;display:grid;gap:8px;max-height:330px;overflow:auto}
+.log li{padding:8px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--line)}.log li.w{border-left-color:#e8a23a}.log li.x{border-left-color:var(--fire)}.log li.h{border-left-color:var(--cher)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:24px;margin:2px 0 10px}.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 14px;font-size:15px}.card dt{color:var(--mute)}.card dd{margin:0;font-weight:500}
+.card .tag{font-size:13px;color:var(--mute)}.card.bad{border-color:var(--fire)}.card.bad h3{color:var(--fire)}
+.ars{margin-top:22px}.ars ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}.ars li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;font-size:15px}
+@media(max-width:1000px){.pgrid{grid-template-columns:minmax(0,280px) minmax(0,1fr)}.card{grid-column:1/-1}}
+@media(max-width:640px){.pgrid{grid-template-columns:minmax(0,1fr)}.stg{grid-template-columns:minmax(0,120px) minmax(0,1fr) 56px}}
+</style>
+ <div class="band prog"><div class="wrap">
+  <h2>Development program</h2>
+  <p class="lede">A program is mostly material production and engineering, not the bomb itself. Choices here change the timeline and whether the design works at all. Durations are indicative, drawn from historical programs.</p>
+  <div class="pgrid">
+   <form class="pctl" id="pform">
+    <div><label for="pmat">Fissile material route</label><select id="pmat"><option value="heu">Enriched uranium (HEU)</option><option value="pu">Plutonium (reactor + reprocessing)</option><option value="both" selected>Both routes</option></select></div>
+    <div><label for="ptest">Testing</label><select id="ptest"><option value="full">Full-scale nuclear test</option><option value="none">No nuclear test</option></select></div>
+    <div><label for="pdel">Delivery</label><select id="pdel"><option value="device">Test device only</option><option value="bomb" selected>Aircraft gravity bomb</option><option value="missile">Ballistic missile warhead</option></select></div>
+    <div><label for="pyld">Nominal yield <output id="pyo" class="num"></output></label><input type="range" id="pyld" min="0" max="1000" step="1"><div style="font-size:13px;color:var(--mute)" id="prange"></div></div>
+    <button class="btn go" type="submit" id="prun">Run program</button>
+   </form>
+   <div><div class="stages" id="stages"></div><ol class="log" id="plog" aria-live="polite"></ol></div>
+   <div class="card" id="card"></div>
+  </div>
+  <div class="ars" id="ars"></div>
+ </div></div>
+</section>
+
+<!-- ============ PRIMER ============ -->
+<style>
+.pgrid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+.chainfig{min-height:440px;background:var(--panel);border-radius:14px;overflow:hidden}
+.ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.ro div{background:var(--panel);border-radius:10px;padding:10px 12px}.ro b{display:block;font:700 28px/1.1 "IBM Plex Sans Condensed",sans-serif}.ro span{font-size:13px;color:var(--mute)}
+.status{font-weight:600;min-height:1.6em}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--cher)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.cards article{background:var(--panel);border-radius:14px;padding:18px}.cards h3{margin-bottom:8px}.cards p{margin:0;font-size:15.5px}
+.part{display:flex;height:54px;border-radius:10px;overflow:hidden;margin-top:14px}.part div{display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden}
+.plab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;font-size:14px}.plab b{display:block;font-size:15px}
+@media(max-width:900px){.pgrid2{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.plab{grid-template-columns:repeat(2,minmax(0,1fr))}.part div{font-size:0;padding:0}}
+</style>
+<section class="view" id="v-primer" hidden>
+ <div class="band"><div class="wrap">
+  <h1>How a nuclear explosion works</h1>
+  <p class="lede">Every weapon in the bureau rests on one idea: arrange fissile material so each fission causes more than one more, faster than the material can fly apart. Try it below.</p>
+  <div class="pgrid2">
+   <div class="fig chainfig"><canvas id="chaincv" aria-label="Chain reaction simulation"></canvas></div>
+   <div>
+    <h2>Chain reaction bench</h2>
+    <p style="margin:8px 0 12px">Each dot is a fissile nucleus. A neutron that strikes one splits it and frees two or three more. Neutrons that leave the edge are lost. Add mass, compress it, or wrap it in a reflector and watch the multiplication factor <i>k</i> cross 1.</p>
+    <div style="display:grid;gap:10px">
+     <div><label for="cmass" style="font-weight:600;display:flex;justify-content:space-between">Mass <output id="cmo" class="num"></output></label><input type="range" id="cmass" min="60" max="300" step="10" value="150"></div>
+     <div><label for="ccomp" style="font-weight:600;display:flex;justify-content:space-between">Compression <output id="cco" class="num"></output></label><input type="range" id="ccomp" min="1" max="3" step="0.1" value="2"></div>
+     <label class="chk"><input type="checkbox" id="crefl" checked>Neutron reflector (tamper)</label>
+     <div class="row"><button class="btn go" type="button" id="cfire">Fire neutrons</button><button class="btn" type="button" id="creset">Reset</button></div>
+    </div>
+    <div class="ro"><div><b id="ck" class="num">–</b><span>measured k</span></div><div><b id="cf" class="num">0</b><span>fissions</span></div><div><b id="ce" class="num">0</b><span>neutrons escaped</span></div></div>
+    <p class="status" id="cstat">Fire neutrons to start.</p>
+   </div>
+  </div>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Six ideas behind every design</h2>
+  <div class="cards">
+   <article><h3>Fission</h3><p>A neutron strikes a heavy nucleus such as uranium-235 or plutonium-239. It splits into two lighter nuclei, releases about 200 MeV, and frees two or three new neutrons.</p></article>
+   <article><h3>Criticality</h3><p>If each fission causes on average more than one more (k&nbsp;&gt;&nbsp;1), the reaction grows exponentially. Mass, density, shape and a reflector all raise k. A weapon must jump from subcritical to strongly supercritical faster than the reaction blows it apart.</p></article>
+   <article><h3>Fissile material</h3><p>Natural uranium is 0.7% U-235. Power reactors use 3–5%; above 20% counts as highly enriched; weapons typically use about 90%. Plutonium is bred in reactors and separated chemically. Making either is the slowest and most detectable step of any program.</p></article>
+   <article><h3>Fusion</h3><p>Deuterium and tritium fuse at tens of millions of degrees, conditions that on Earth only a fission explosion can create. Fusion releases more energy per kilogram than fission and a flood of fast neutrons.</p></article>
+   <article><h3>Yield</h3><p>Measured against TNT: one kiloton is 4.184 terajoules. Fissioning about 1&nbsp;kg of material releases roughly 17&nbsp;kt, yet real devices fission only part of their core in the microsecond before it disassembles.</p></article>
+   <article><h3>Control</h3><p>Modern weapons are one-point safe: setting off the explosive at a single point gives no nuclear yield. Coded locks prevent unauthorized use. The 1968 Non-Proliferation Treaty limits spread; the 1996 test-ban treaty bans test explosions but is not yet in force.</p></article>
+  </div>
+  <h2 style="margin-top:34px">Where the energy goes</h2>
+  <p class="lede">Typical air burst of a fission weapon in the lower atmosphere, after Glasstone and Dolan. The detonation lab models each of these.</p>
+  <div class="part" role="img" aria-label="Blast 50%, thermal 35%, initial radiation 5%, residual radiation 10%"><div style="width:50%;background:#e8590c">Blast and shock 50%</div><div style="width:35%;background:#e5487a">Heat 35%</div><div style="width:5%;background:#8b5cf6"></div><div style="width:10%;background:#5d7fa3">10%</div></div>
+  <div class="plab"><div><b>Blast 50%</b>Shock wave and winds; most building damage.</div><div><b>Thermal 35%</b>Light and heat; burns and fires.</div><div><b>Initial radiation 5%</b>Neutrons and gamma rays in the first minute.</div><div><b>Residual 10%</b>Fallout, worst when the fireball touches ground.</div></div>
+ </div></div>
+</section>
+
+<!-- ============ DETONATION LAB ============ -->
+<style>
+.lgrid{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.lctl{display:grid;gap:12px;background:var(--panel);border-radius:14px;padding:16px}
+.lctl label{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.seg{border:0;padding:0;margin:0}.seg legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.seg div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;opacity:0}.seg span{display:grid;place-items:center;min-height:44px;font-size:14px;padding:0 4px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:600}.seg input:focus-visible+span{outline:3px solid var(--cher);outline-offset:-3px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.mapfig{height:clamp(380px,64vh,660px);border-radius:14px;overflow:hidden;background:var(--land);cursor:crosshair}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mapbar .btn{min-width:44px;padding:0 12px}.clock{margin-left:auto;font-weight:600}
+.lres{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}.rt td.n{text-align:right}.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+.rt .d{color:var(--mute);font-size:14px}
+.gauge{background:var(--panel);border-radius:14px;padding:16px}.gauge h3{margin-bottom:10px}
+.gm{display:grid;gap:10px}.gm div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gm b{font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;text-align:right}.gm span{font-size:14px;color:var(--mute);grid-column:1/-1}.gm em{font-style:normal;font-weight:600}
+.pop{margin-top:12px;font-size:15px}
+.lch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:26px}
+.lch .fig{min-height:320px;background:var(--panel);border-radius:14px}
+.lch h3{margin-bottom:8px}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+.note{font-size:14px;color:var(--mute);margin-top:22px;max-width:90ch}
+@media(max-width:900px){.lres,.lch{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.lgrid{grid-template-columns:minmax(0,1fr)}.lmap{order:-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td.d{display:block;text-align:left}.stack td.d::before{content:none}}
+</style>
+<section class="view" id="v-lab" hidden>
+ <div class="band"><div class="wrap">
+  <h1>Detonation lab</h1>
+  <p class="lede">Set a yield and burst height, detonate over a generated city, and measure blast, heat and radiation anywhere on the plot.</p>
+  <div class="lgrid">
+   <form class="lctl" id="lform">
+    <div><label for="lpre">Load a weapon or test</label><select id="lpre"></select></div>
+    <div><label for="lyld">Yield <output id="lyo" class="num"></output></label><input type="range" id="lyld" min="0" max="1000" step="1"></div>
+    <fieldset class="seg"><legend>Burst</legend><div>
+     <label><input type="radio" name="bm" value="air" checked><span>Airburst</span></label>
+     <label><input type="radio" name="bm" value="custom"><span>Custom</span></label>
+     <label><input type="radio" name="bm" value="surface"><span>Surface</span></label>
+    </div></fieldset>
+    <div><label for="lhob">Height of burst <output id="lho" class="num"></output></label><input type="range" id="lhob" min="0" max="1000" step="1"></div>
+    <div><label for="ldens">People per km²</label><input type="number" id="ldens" min="0" step="100" value="4000"></div>
+    <button class="btn go" type="submit" id="boom">Detonate</button>
+    <p class="hint">Airburst picks the height that spreads 5 psi furthest. Click or tap the plot to move the gauge.</p>
+   </form>
+   <div class="lmap">
+    <div class="fig mapfig"><canvas id="map" aria-label="Overhead effects plot"></canvas></div>
+    <div class="mapbar"><button class="btn" type="button" id="zin" aria-label="Zoom in">+</button><button class="btn" type="button" id="zout" aria-label="Zoom out">−</button><button class="btn" type="button" id="zfit">Fit</button><span class="clock num" id="clock"></span></div>
+   </div>
+  </div>
+  <div class="lres">
+   <div><h2 id="rhead">Effects</h2><div class="scroll"><table class="rt stack" id="rt"></table></div><p class="pop" id="pop"></p></div>
+   <div class="gauge" id="gauge"></div>
+  </div>
+  <div class="lch">
+   <div><h3>Side view</h3><div class="fig" id="xsf"><svg id="xs"></svg></div></div>
+   <div><h3>Peak overpressure with distance</h3><div class="fig" id="opf"><svg id="op"></svg></div></div>
+  </div>
+  <p class="note">Effects model: blast from the Brode free-air curve with ground reflection and cube-root scaling, height-of-burst adjustment fitted to Glasstone and Dolan, <i>The Effects of Nuclear Weapons</i> (1977); thermal fluence with 35% partition and clear-air transmission; prompt dose from a fitted exponential. Expect ±20–30%, more for very high or very large bursts. The city is procedurally generated, not a real place.</p>
+ </div></div>
+</section>
+
+<!-- ============ TEST RECORD ============ -->
+<style>
+.tl{display:grid;gap:8px;margin-top:18px}
+.tlr{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:12px;align-items:center}
+.tlr .tk{position:relative;height:34px;background:var(--panel);border-radius:8px}
+.tlr .bar{position:absolute;top:15px;height:4px;background:var(--cher);border-radius:2px}
+.tlr .f,.tlr .h{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;background:var(--fire);border-radius:50%}
+.tlr .h{background:var(--cher);transform:rotate(45deg);border-radius:3px}
+.tlr .yl{position:absolute;top:7px;font-size:13px;font-weight:600;white-space:nowrap}
+.tax{position:relative;height:22px;margin-left:152px;font-size:13px;color:var(--mute)}.tax span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-top:10px;color:var(--mute)}.legend i{display:inline-block;width:14px;height:14px;background:var(--fire);border-radius:50%;margin-right:6px;vertical-align:-2px}.legend i.h{background:var(--cher);border-radius:3px;transform:rotate(45deg)}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:16px}.tt th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}.tt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}.tt td.n{text-align:right}.tt .d{font-size:14px;color:var(--mute)}
+.tt .btn{min-height:40px;padding:0 12px;white-space:nowrap}
+@media(max-width:600px){.tlr{grid-template-columns:minmax(0,84px) minmax(0,1fr)}.tax{margin-left:96px}.tlr .nm{font-size:14px}}
+</style>
+<section class="view" id="v-record" hidden>
+ <div class="band"><div class="wrap">
+  <h1>The test record</h1>
+  <p class="lede">The gap between a state's first fission test and its first thermonuclear test measures how hard the second step is. Then the tests that defined each architecture, ready to replay in the lab.</p>
+  <div class="tax" id="tax" aria-hidden="true"></div>
+  <div class="tl" id="tl"></div>
+  <div class="legend"><span><i></i>First fission test</span><span><i class="h"></i>First thermonuclear test</span><span>Israel has never acknowledged a test.</span></div>
+  <h2 style="margin-top:34px">Landmark explosions</h2>
+  <div class="scroll"><table class="tt stack" id="tt"></table></div>
+ </div></div>
+</section>
+</main>
+
+<style>
+.foot{background:var(--band);color:#b9c3ce;font-size:14px}.foot p{margin:0;max-width:1240px;margin-inline:auto}
+</style>
+<footer class="band foot"><p>Nuclear Lab is an educational model. Design content stays at the conceptual level found in open encyclopedic and historical sources; no engineering specifications are given or implied. © 2026 Patrick Spears · Accelerate Solutions, LLC</p></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const col=v=>{const p=document.createElement('i');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtY=W=>W<1?`${+(W*1000).toPrecision(2)} t`:W<1000?`${+W.toPrecision(W<10?2:3)} kt`:`${+(W/1000).toPrecision(3)} Mt`;
+const fmtD=k=>k<1?`${Math.round(k*1000)} m`:`${k<10?k.toFixed(2):k.toFixed(1)} km`;
+const fmtMi=k=>{const m=k*0.6214;return m<0.1?`${Math.round(m*5280)} ft`:`${m<10?m.toFixed(2):m.toFixed(1)} mi`};
+const fmtA=a=>a<1?a.toFixed(2):a<100?a.toFixed(1):Math.round(a).toLocaleString();
+const sig=n=>{if(n<1)return'0';const p=10**Math.max(0,Math.floor(Math.log10(n))-1);return(Math.round(n/p)*p).toLocaleString()};
+const fmtN=n=>n>=1e6?`${(n/1e6).toFixed(n>=1e7?0:1)} million`:sig(n);
+const yToV=(W,lo,hi)=>Math.round((Math.log10(W)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*1000);
+const vToY=(v,lo,hi)=>10**(Math.log10(lo)+v/1000*(Math.log10(hi)-Math.log10(lo)));
+const niceY=W=>{const p=10**Math.floor(Math.log10(W));const m=W/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+
+/* ---------- architecture data ---------- */
+const ARCH={
+gun:{name:'Gun-type fission',tag:'Little Boy · 1945',range:[1,20],nom:15,
+ lede:'The simplest design: fire one subcritical piece of highly enriched uranium into another so that together they exceed a critical mass.',
+ key:['Steel casing','Propellant charge','Gun barrel','Uranium projectile','Uranium target','Tamper and reflector'],
+ mk:[[1,300,50,300,127,'case'],[2,132,355,132,232,'prop'],[3,380,50,380,188,'barrel'],[4,195,355,195,212,'proj'],[5,497,355,497,224,'targ'],[6,560,50,530,160,'tamp']],
+ steps:[['The propellant charge fires the uranium projectile down the gun barrel.',['prop','proj','barrel']],['Projectile and target meet. Neither was critical alone; together they are supercritical.',['proj','targ']],['Neutrons start a chain reaction. The tamper reflects escaping neutrons and briefly holds the mass together.',['targ','tamp']],['Heat and pressure blow the assembly apart within about a microsecond, ending the reaction with most of the uranium unused.',['case']]],
+ facts:[['First use','Hiroshima, 6 Aug 1945, never tested beforehand'],['Yield','About 15 kt'],['Mass','About 4,400 kg'],['Fissile material','Highly enriched uranium only'],['Efficiency','Under 2% of the uranium fissioned'],['Why it faded','Wasteful of scarce uranium and too slow for plutonium. South Africa built six in the 1980s and dismantled them by 1991.']]},
+imp:{name:'Implosion fission',tag:'Trinity, Fat Man · 1945',range:[1,50],nom:21,
+ lede:'A sphere of shaped high explosive squeezes a subcritical core inward until it is dense enough to become supercritical.',
+ key:['Casing','Explosive lenses and detonators','Pusher','Tamper','Fissile core','Neutron initiator'],
+ mk:[[1,70,70,194,74,'case'],[2,70,200,180,200,'he'],[3,70,330,249,271,'push'],[4,570,70,367,153,'tamp'],[5,570,200,345,200,'fis'],[6,570,330,320,200,'init']],
+ steps:[['Detonators around the sphere fire at the same instant.',['det','he']],['Explosive lenses merge the separate detonations into one smooth, inward-moving spherical shock.',['he','push']],['The shock compresses tamper and core. At higher density neutrons find nuclei sooner, so the same mass becomes supercritical.',['tamp','fis']],['At peak compression the initiator releases neutrons, and the chain reaction runs for dozens of generations before the core blows apart.',['init','fis']]],
+ facts:[['First test','Trinity, New Mexico, 16 Jul 1945'],['Yield','About 21 kt (Fat Man, Nagasaki)'],['Mass','About 4,670 kg'],['Fissile material','Plutonium or uranium'],['Hard part','Symmetry: an uneven implosion fizzles'],['Legacy','Every later design is built on implosion']]},
+boost:{name:'Boosted fission',tag:'Greenhouse Item · 1951',range:[10,200],nom:45,
+ lede:'An implosion device with a little fusion fuel inside a hollow core. Fusion adds a burst of neutrons that makes the fission far more complete.',
+ key:['Casing','Explosive lenses and detonators','Pusher','Tamper','Hollow fissile shell','Deuterium–tritium boost gas'],
+ mk:[[1,70,70,194,74,'case'],[2,70,200,180,200,'he'],[3,70,330,249,271,'push'],[4,570,70,367,153,'tamp'],[5,570,200,350,200,'fis'],[6,570,330,320,200,'gas']],
+ steps:[['Implosion compresses the hollow core, exactly as in a basic implosion weapon.',['he','push','tamp']],['Fission heats the deuterium–tritium gas at the centre to fusion temperatures.',['fis','gas']],['The fusion reactions release a flood of high-energy neutrons into the fissioning core.',['gas','fis']],['Those extra neutrons split far more of the core before it disassembles, multiplying the yield from the same material.',['fis']]],
+ facts:[['First test','Greenhouse Item, Enewetak, 24 May 1951'],['Yield','45.5 kt, about twice the unboosted design'],['Why it matters','Smaller, lighter, safer devices; the basis of modern primaries'],['Catch','Tritium decays (half-life 12.3 years) and must be replenished'],['Fusion share','Fusion adds little energy directly; its value is the neutrons']]},
+stage:{name:'Staged thermonuclear',tag:'Ivy Mike · 1952',range:[100,50000],nom:10400,
+ lede:"The Teller–Ulam configuration: radiation from a fission primary compresses and ignites a separate fusion secondary. There is no fundamental limit on yield.",
+ key:['Radiation case','Fission primary','Radiation channel filler','Tamper and pusher','Fusion fuel (lithium deuteride)','Fissile spark plug'],
+ mk:[[1,100,40,100,104,'case'],[2,150,360,150,262,'prim'],[3,420,40,420,125,'foam'],[4,330,360,330,253,'tamp'],[5,450,360,450,236,'fus'],[6,560,40,520,200,'plug']],
+ steps:[['The boosted fission primary detonates.',['prim']],['Its X-rays fill the radiation channel inside the heavy case almost instantly, long before the debris arrives.',['foam','case']],["Radiation blasts material off the secondary's outer surface, and the recoil drives the pusher inward, compressing the fusion fuel.",['tamp','fus']],['The compressed spark plug fissions and heats the fuel until it fuses. Fast fusion neutrons can then fission a uranium tamper, often supplying half the yield.',['plug','fus','tamp']]],
+ facts:[['Concept','Stanislaw Ulam and Edward Teller, 1951'],['First test','Ivy Mike, 1 Nov 1952: 10.4 Mt'],['Ivy Mike','About 82 t, with liquid deuterium near −250 °C: a building, not a bomb'],['Deliverable','Dry lithium deuteride fuel, first fired in Castle Bravo, 1954'],['Surprise','Bravo was predicted at 6 Mt and gave 15 Mt because lithium-7 also reacted; fallout reached Rongelap Atoll and a Japanese fishing crew'],['Largest','Tsar Bomba, 50 Mt, 1961']]},
+rv:{name:'Compact MIRV warhead',tag:'W76, W88 · 1970s–80s',range:[50,500],nom:100,
+ lede:'Decades of testing shrank the two-stage design into a cone light enough that one missile carries several, each aimed at its own target.',
+ key:['Reentry body','Arming, fuzing and safety electronics','Insensitive high explosive','Boosted primary','Fusion secondary','Radiation case'],
+ mk:[[1,520,62,500,166,'rv'],[2,122,40,122,160,'elec'],[3,225,370,225,240,'he'],[4,290,40,233,192,'prim'],[5,350,370,350,236,'sec'],[6,420,40,420,152,'rcase']],
+ steps:[['Sensors confirm a real launch and reentry before the warhead can arm; until then its safety links stay open.',['elec']],["The fuze chooses airburst or ground burst and fires the primary's insensitive high explosive.",['elec','he']],['The boosted primary detonates inside the radiation case.',['prim']],['Its radiation drives the secondary as in the Teller–Ulam design, in a package a fraction of the size.',['sec','rcase']]],
+ facts:[['Examples','W76 (about 90–100 kt), W87 (about 300 kt), W88 (about 455–475 kt)'],['Mass','Roughly 160–360 kg per warhead'],['Delivery','Several reentry vehicles per ballistic missile (MIRV)'],['Safety','Insensitive explosive, strong-link and weak-link switches, coded Permissive Action Links'],['Certification','The US has not tested since 1992; designs are maintained through stockpile stewardship and subcritical experiments']]}
+};
+
+/* ---------- schematic drawing ---------- */
+const ring=(cx,cy,r1,r2,cls,p)=>`<path fill-rule="evenodd" class="${cls}" data-p="${p}" d="M${cx-r1} ${cy}a${r1} ${r1} 0 1 0 ${2*r1} 0a${r1} ${r1} 0 1 0 ${-2*r1} 0ZM${cx-r2} ${cy}a${r2} ${r2} 0 1 1 ${2*r2} 0a${r2} ${r2} 0 1 1 ${-2*r2} 0Z"/>`;
+const circ=(cx,cy,r,cls,p)=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}" data-p="${p}"/>`;
+const rect=(x1,y1,x2,y2,rx,cls,p)=>`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="${rx}" class="${cls}" data-p="${p}"/>`;
+function lenses(cx,cy,r1,r2,n,p,det){let s='';const P=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
+ for(let i=0;i<n;i++){const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI;s+=`<path class="${i%2?'he2':'he'}" data-p="${p}" d="M${P(r2,a0)}A${r2} ${r2} 0 0 1 ${P(r2,a1)}L${P(r1,a1)}A${r1} ${r1} 0 0 0 ${P(r1,a0)}Z"/>`;
+  if(det){const am=(a0+a1)/2;s+=`<circle class="det" data-p="det" cx="${(cx+(r2+5)*Math.cos(am)).toFixed(1)}" cy="${(cy+(r2+5)*Math.sin(am)).toFixed(1)}" r="4"/>`}}return s}
+const DRAW={
+ gun:()=>rect(20,95,95,305,6,'fin','case')+rect(70,125,560,275,75,'case','case')+rect(150,186,470,214,3,'barrel','barrel')+rect(455,150,540,250,18,'tamp','tamp')+rect(112,168,152,232,4,'prop','prop')+rect(155,188,230,212,3,'fis','proj')+rect(470,176,525,224,4,'fis','targ'),
+ imp:()=>circ(320,200,180,'case','case')+lenses(320,200,110,166,20,'he',true)+ring(320,200,110,92,'push','push')+ring(320,200,92,40,'tamp','tamp')+circ(320,200,40,'fis','fis')+circ(320,200,8,'init','init'),
+ boost:()=>circ(320,200,180,'case','case')+lenses(320,200,110,166,20,'he',true)+ring(320,200,110,92,'push','push')+ring(320,200,92,40,'tamp','tamp')+ring(320,200,40,20,'fis','fis')+circ(320,200,20,'gas','gas'),
+ stage:()=>rect(40,100,600,300,70,'case','case')+rect(52,112,588,288,60,'foam','foam')+lenses(150,200,42,62,12,'prim',false)+ring(150,200,42,26,'tamp','prim')+ring(150,200,26,13,'fis','prim')+circ(150,200,13,'gas','prim')+rect(255,140,575,260,58,'tamp','tamp sec')+rect(270,155,560,245,44,'fus','fus sec')+rect(290,193,540,207,7,'plug','plug sec'),
+ rv:()=>`<path class="case" data-p="rv" d="M80 70L555 178Q592 200 555 222L80 330Z"/>`+rect(100,160,145,240,6,'elec','elec')+rect(165,152,430,248,26,'rcase','rcase')+lenses(225,200,29,44,10,'he prim',false)+ring(225,200,29,14,'fis','prim')+circ(225,200,14,'gas','prim')+`<ellipse cx="350" cy="200" rx="62" ry="38" class="tamp" data-p="sec"/><ellipse cx="350" cy="200" rx="48" ry="26" class="fus" data-p="sec"/>`+rect(310,196,390,204,4,'plug','sec')
+};
+const marks=mk=>mk.map(([n,x,y,px,py])=>`<g class="mk"><line x1="${x}" y1="${y}" x2="${px}" y2="${py}"/><circle class="d" cx="${px}" cy="${py}" r="3.5"/><circle class="b" cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y}" dy=".35em">${n}</text></g>`).join('');
+
+/* ---------- design bureau ---------- */
+const MAT={heu:'Enrich natural uranium (0.7% U-235) to about 90%. The Manhattan Project used calutrons and gaseous diffusion at Oak Ridge; modern programs use gas centrifuges.',pu:'Irradiate natural uranium in a production reactor, then separate plutonium chemically. The Manhattan Project built the Hanford site for this.',both:'Build both enrichment plants and production reactors, as the US, USSR and China did.'};
+const PHY={gun:[1,'Measure how neutrons behave in uranium and design the assembly.'],imp:[2,'Solve the implosion problem: explosive lenses, simultaneous detonation, core compression.'],boost:[2.5,'Master implosion first, then the physics of fusion fuel inside a fissioning core.'],stage:[4,'Field a working primary, then solve radiation transport and secondary compression.'],rv:[6,'Decades of test data and computing shrink primary and secondary to fit a cone.']};
+const ENG={gun:0.5,imp:1,boost:1,stage:1.5,rv:2};
+const DEL={device:[0,'A fixed device for a test shot; no delivery system.'],bomb:[0.5,'Ballistic bomb case, fuzing and aircraft integration.'],missile:[2,'Reentry vehicle, heat shield, arming and fuzing for a ballistic missile.']};
+const HIST={gun:'For comparison: the Manhattan Project went from a go decision in mid-1942 to Trinity in July 1945, employing about 130,000 people at its peak.',imp:'For comparison: the Manhattan Project went from a go decision in mid-1942 to Trinity in July 1945, employing about 130,000 people at its peak.',boost:'For comparison: the US first tested boosting in 1951, six years after Trinity.',stage:'Years from first fission test to first two-stage test: US 7, USSR 6, UK 5, France 8, China under 3.',rv:'For comparison: the W76 entered service in 1978, more than 30 years after Trinity.'};
+function testNote(c){if(c.test==='full')return c.arch==='gun'?'A full-scale test is optional for this design; the US used Little Boy untested.':c.arch==='imp'?'Full-scale test, as at Trinity, confirms the implosion and the yield.':'Full-scale underground test confirms the yield. The 1996 test-ban treaty aims to end this step worldwide.';
+ return{gun:'Skipped. The gun design is simple enough to trust; Little Boy was never tested.',imp:'Skipped. In 1945 nobody trusted an untested implosion, which is why Trinity happened.',boost:'Skipped. Boosting is sensitive to details; the yield could fall far short.',stage:'Skipped. Every state that fields two-stage weapons tested them first.',rv:'Skipped. The US maintains existing designs this way through stockpile stewardship, but a new design is another matter.'}[c.arch]}
+function evaluate(c){
+ const st=[],warn=[];let fail=null;const adv=!['gun','imp'].includes(c.arch);
+ let my=c.mat==='both'?3:2.5;
+ if(adv&&c.mat==='heu'){my+=1.5;warn.push(c.arch==='boost'?'Boosting needs tritium, which only a production reactor can make: about 1.5 more years.':'Two-stage designs need reactor tritium and enriched lithium-6: about 1.5 more years.')}
+ st.push({n:'Fissile material',y:my,t:MAT[c.mat]});
+ st.push({n:'Physics and design',y:PHY[c.arch][0],t:PHY[c.arch][1]});
+ if(c.arch==='gun'&&c.mat==='pu')fail='Plutonium cannot be used in a gun. Reactor plutonium contains Pu-240, whose spontaneous fissions release stray neutrons; a gun closes too slowly, so the chain reaction starts early and the device fizzles. Los Alamos abandoned its plutonium gun, Thin Man, in July 1944 and turned to implosion.';
+ st.push({n:'Engineering trials',y:ENG[c.arch],t:c.arch==='gun'?'Gun firings with inert slugs check projectile speed and fit.':'Non-nuclear hydrodynamic tests with surrogate materials check that the implosion is symmetric.'});
+ st.push({n:'Nuclear test',y:c.test==='full'?0.5:0,t:testNote(c)});
+ let dy=DEL[c.del][0];
+ if(c.del==='missile'&&!adv){dy+=3;warn.push('First-generation devices weighed 4–5 t, far too heavy for a missile. Miniaturization adds about 3 years.')}
+ if(c.del==='missile'&&c.arch==='stage')warn.push('Early two-stage bombs weighed several tonnes; missile warheads needed lighter secondaries, developed through the late 1950s.');
+ if(c.del==='bomb'&&c.arch==='rv')warn.push('A reentry-vehicle warhead needs a new bomb case and fuzing to be dropped from aircraft.');
+ if(c.del==='device'&&c.arch==='stage')warn.push('Like Ivy Mike, a test device can use liquid deuterium; a deliverable weapon needs dry lithium deuteride.');
+ st.push({n:'Weaponization',y:dy,t:DEL[c.del][1]});
+ st.push({n:'Safety and stockpile',y:c.arch==='rv'?1:0.5,t:'Safety devices, use controls, custody, and surveillance of ageing parts.'});
+ if(fail)st.slice(2).forEach(s=>s.skip=true);
+ const conf=c.test==='full'?'High':{gun:'High: simple enough to trust untested',imp:'Uncertain: Los Alamos judged a test essential',boost:'Low',stage:'Very low',rv:'Low for a new design'}[c.arch];
+ return{...c,st,warn,fail,conf,yrs:st.filter(s=>!s.skip).reduce((a,s)=>a+s.y,0)};
+}
+const DELN={device:'Test device',bomb:'Gravity bomb',missile:'Missile warhead'},MATN={heu:'Enriched uranium',pu:'Plutonium',both:'Uranium and plutonium'};
+const arsenal=[];let cur='imp',seqN=0,timers=[],last=null,playT=[];
+$('#archs').innerHTML=Object.entries(ARCH).map(([k,a])=>`<button class="arch" type="button" role="tab" data-k="${k}" aria-selected="false"><b>${a.name}</b><span>${a.tag}</span></button>`).join('');
+const yl=()=>{const[lo,hi]=ARCH[cur].range;return vToY(+$('#pyld').value,lo,hi)};
+function hl(parts){const cut=$('#cut');if(!parts){cut.classList.remove('hl');return}cut.classList.add('hl');$$('#cutsvg [data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p.split(' ').some(t=>parts.includes(t))))}
+function stopPlay(){playT.forEach(clearTimeout);playT=[];$$('#asteps li').forEach(l=>l.classList.remove('cur'));hl(null)}
+function render(k){
+ stopPlay();cur=k;const A=ARCH[k];
+ $$('.arch').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+ $('#cutsvg').innerHTML=DRAW[k]()+marks(A.mk);
+ $('#key').innerHTML=A.key.map((t,i)=>`<li data-p="${A.mk[i][5]}"><i>${i+1}</i>${t}</li>`).join('');
+ $('#aname').textContent=A.name;$('#alede').textContent=A.lede;
+ $('#asteps').innerHTML=A.steps.map((s,i)=>`<li data-i="${i}" tabindex="0">${s[0]}</li>`).join('');
+ $('#afacts').innerHTML=A.facts.map(f=>`<tr><th>${f[0]}</th><td>${f[1]}</td></tr>`).join('');
+ const[lo,hi]=A.range;$('#pyld').value=yToV(A.nom,lo,hi);$('#prange').textContent=`Historical range for this design: ${fmtY(lo)} to ${fmtY(hi)}`;
+ if(k==='rv')$('#pdel').value='missile';else if($('#pdel').value==='missile'&&(k==='gun'||k==='imp'))$('#pdel').value='bomb';
+ if(k==='gun'&&$('#pmat').value==='pu')$('#pmat').value='heu';
+ pyo();run(true);
+}
+function pyo(){$('#pyo').textContent=fmtY(yl())}
+function stepHl(i){$$('#asteps li').forEach((l,j)=>l.classList.toggle('cur',j===i));hl(ARCH[cur].steps[i][1])}
+$('#archs').addEventListener('click',e=>{const b=e.target.closest('.arch');if(b)render(b.dataset.k)});
+$('#asteps').addEventListener('mouseover',e=>{const l=e.target.closest('li');if(l&&!playT.length)stepHl(+l.dataset.i)});
+$('#asteps').addEventListener('focusin',e=>{const l=e.target.closest('li');if(l)stepHl(+l.dataset.i)});
+$('#asteps').addEventListener('click',e=>{const l=e.target.closest('li');if(l){stopPlay();stepHl(+l.dataset.i)}});
+$('#asteps').addEventListener('mouseleave',()=>{if(!playT.length){$$('#asteps li').forEach(l=>l.classList.remove('cur'));hl(null)}});
+$('#key').addEventListener('mouseover',e=>{const l=e.target.closest('li');if(l&&!playT.length)hl([l.dataset.p])});
+$('#key').addEventListener('mouseleave',()=>{if(!playT.length)hl(null)});
+$('#play').addEventListener('click',()=>{stopPlay();ARCH[cur].steps.forEach((s,i)=>playT.push(setTimeout(()=>stepHl(i),i*1900)));playT.push(setTimeout(stopPlay,ARCH[cur].steps.length*1900))});
+$('#pyld').addEventListener('input',pyo);
+['#pmat','#ptest','#pdel'].forEach(s=>$(s).addEventListener('change',()=>run(true)));
+$('#pyld').addEventListener('change',()=>run(true));
+$('#pform').addEventListener('submit',e=>{e.preventDefault();run(false)});
+function run(instant){
+ timers.forEach(clearTimeout);timers=[];
+ const c={arch:cur,mat:$('#pmat').value,test:$('#ptest').value,del:$('#pdel').value,W:yl()};const r=evaluate(c);last=r;
+ const mx=Math.max(3,...r.st.map(s=>s.y));
+ $('#stages').innerHTML=r.st.map((s,i)=>`<div class="stg ${s.skip?'skip':''}" id="sg${i}"><span>${s.n}</span><div class="tr"><i></i></div><span class="y num">${s.skip?'–':s.y?s.y+' yr':'0'}</span></div>`).join('')+`<div class="stg"><b>Total</b><span></span><b class="y num">${r.fail?'–':r.yrs+' yr'}</b></div>`;
+ $('#plog').innerHTML='';$('#card').innerHTML='<p style="margin:0;color:var(--mute)">Program running…</p>';
+ const lines=[];r.st.forEach((s,i)=>{if(s.skip)return;lines.push([i,s.n+': '+s.t,'']);if(i===1&&r.fail)lines.push([i,r.fail,'x'])});
+ r.warn.forEach(w=>lines.push([r.st.length-1,w,'w']));if(!r.fail)lines.push([r.st.length-1,HIST[r.arch],'h']);
+ const fin=()=>{card(r,!instant)};
+ const show=i=>{const s=r.st[i];const g=$('#sg'+i);if(!s.skip){g.querySelector('i').style.width=(s.y/mx*100)+'%';if(r.fail&&i===1)g.classList.add('fail')}
+  lines.filter(l=>l[0]===i).forEach(l=>{const li=document.createElement('li');li.className=l[2];li.textContent=l[1];$('#plog').appendChild(li)});$('#plog').scrollTop=1e6};
+ const n=r.fail?2:r.st.length;
+ if(instant||RM.matches){for(let i=0;i<r.st.length;i++)show(i);fin();return}
+ for(let i=0;i<r.st.length;i++)timers.push(setTimeout(()=>show(i),i*650));timers.push(setTimeout(fin,n*650));
+}
+function card(r,commit){
+ const el=$('#card');el.classList.toggle('bad',!!r.fail);
+ if(r.fail){el.innerHTML=`<span class="tag">Program halted at physics and design</span><h3>Design will not work</h3><p style="margin:0 0 14px">Switch the material route to enriched uranium, or choose the implosion architecture.</p><button class="btn" type="button" id="fixmat">Use enriched uranium</button>`;$('#fixmat').onclick=()=>{$('#pmat').value='heu';run(true)};return}
+ let name='Preview';if(commit){name=`NL-${++seqN}`;arsenal.push({name,W:r.W,arch:r.arch,del:r.del});ars();lab.opts()}
+ r.name=name;
+ el.innerHTML=`<span class="tag">${commit?'Program complete · added to arsenal':'Preview · press Run program to commission'}</span><h3>${name} · ${fmtY(r.W)}</h3><dl><dt>Architecture</dt><dd>${ARCH[r.arch].name}</dd><dt>Material</dt><dd>${MATN[r.mat]}</dd><dt>Delivery</dt><dd>${DELN[r.del]}</dd><dt>Program</dt><dd class="num">${r.yrs} years</dd><dt>Confidence</dt><dd>${r.conf}</dd></dl><button class="btn pri" type="button" id="tolab">Send to detonation lab</button>`;
+ $('#tolab').onclick=()=>{lab.load({W:r.W,mode:r.del==='device'?'surface':'air',label:`${name}: ${ARCH[r.arch].name}`});location.hash='#lab'};
+}
+function ars(){$('#ars').innerHTML=arsenal.length?`<h3>Arsenal</h3><ul>${arsenal.map((a,i)=>`<li>${esc(a.name)} · ${ARCH[a.arch].name} · ${fmtY(a.W)}<button class="btn" type="button" data-i="${i}">Detonate</button></li>`).join('')}</ul>`:''}
+$('#ars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=arsenal[+b.dataset.i];lab.load({W:a.W,mode:a.del==='device'?'surface':'air',label:a.name});location.hash='#lab'});
+
+/* ---------- effects physics ---------- */
+const PB=0.0689476;
+const brode=Z=>{const h=6.7/Z**3+1;return h>10?h:0.975/Z+1.455/Z**2+5.85/Z**3-0.019};
+const zMemo=new Map();
+function zFor(psi){const k=psi.toPrecision(5);if(zMemo.has(k))return zMemo.get(k);const b=psi*PB;let lo=0.02,hi=60;for(let i=0;i<50;i++){const m=Math.sqrt(lo*hi);if(brode(m)>b)lo=m;else hi=m}const z=Math.sqrt(lo*hi);zMemo.set(k,z);return z}
+const TAB=[[1,1.20,0.55],[3,1.32,0.36],[5,1.36,0.27],[10,1.36,0.19],[20,1.32,0.14],[50,1.2,0.09],[200,1.0,0.05],[5000,1,0.02]];
+function tab(psi){if(psi<=TAB[0][0])return TAB[0];for(let i=1;i<TAB.length;i++)if(psi<=TAB[i][0]){const a=TAB[i-1],b=TAB[i],t=(Math.log(psi)-Math.log(a[0]))/(Math.log(b[0])-Math.log(a[0]));return[psi,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}return TAB[TAB.length-1]}
+const hopt=(psi,W)=>tab(psi)[2]*Math.cbrt(W);
+function G(psi,W,h){const s3=Math.cbrt(W),rs=0.1*zFor(psi)*s3;if(h<=0)return rs;const t=tab(psi),f=t[1],x=h/(t[2]*s3),s0=1/f;const s=x<=1?s0+(1-s0)*(1-(1-x)**2):Math.max(0,1-((x-1)/1.3)**2);return rs*f*s}
+function psiAt(d,W,h){if(G(20000,W,h)>=d)return 20000;if(G(0.3,W,h)<d)return 0;let lo=Math.log(0.3),hi=Math.log(20000);for(let i=0;i<34;i++){const m=(lo+hi)/2;if(G(Math.exp(m),W,h)>d)lo=m;else hi=m}return Math.exp((lo+hi)/2)}
+const fluence=(D,W,h)=>(h>0?0.35:0.18)*W*1e12*Math.exp(-D/16)/(4*Math.PI*(D*1e5)**2);
+const dose=(D,W)=>314*W*Math.exp(-D/0.639)/D**2;
+const TH=W=>[2.0,3.8,5.6].map(t=>t*W**0.07);
+function solveD(fn,target){let lo=0.001,hi=400;if(fn(hi)>=target)return hi;if(fn(lo)<target)return 0;for(let i=0;i<50;i++){const m=Math.sqrt(lo*hi);if(fn(m)>target)lo=m;else hi=m}return lo}
+const grd=(D,h)=>Math.sqrt(Math.max(0,D*D-h*h));
+const windMs=p=>{const q=p/14.7;return 5*q/7*340/Math.sqrt(1+6*q/7)};
+
+/* ---------- detonation lab ---------- */
+const PRE=[
+ ['Historical',[['Hiroshima · Little Boy',15,'custom',0.58],['Nagasaki · Fat Man',21,'custom',0.503],['Trinity',25,'custom',0.03],['Castle Bravo',15000,'surface',0],['Tsar Bomba',50000,'custom',4]]],
+ ['Stockpile reference (public estimates)',[['W54 Davy Crockett · 20 t',0.02,'surface',0],['W76-1 · ~90 kt',90,'air',0],['W87 · ~300 kt',300,'air',0],['W88 · ~475 kt',475,'air',0],['B83 · 1.2 Mt',1200,'air',0]]]];
+const lab=(()=>{
+ const S={W:15,mode:'custom',hc:0.58,probe:{x:1.4,y:-0.9},zoom:1,dens:4000,label:'Hiroshima · Little Boy'};
+ const cv=$('#map');let ctx,cw=0,ch=0,dpr=1,cache=null,cacheKey='',R=null,anim=null;const C={};
+ const colours=()=>['--land','--blk','--road','--water','--ink','--bg','--mute','--fire','--cher'].forEach(v=>C[v]=col(v));
+ const H=()=>S.mode==='surface'?0:S.mode==='air'?hopt(5,S.W):S.hc;
+ const hmax=()=>Math.max(0.2,3*hopt(5,S.W),S.hc);
+ function compute(){
+  const W=S.W,h=H(),air=h>0;const Rf=0.07*W**0.4*(air?1:1.26);const T=TH(W);
+  const rings=[
+   {k:'fb',nm:'Fireball',c:'#ffd23f',r:Rf,d:h<Rf?'Everything inside is vaporised. Here the fireball touches the ground, lofting debris and producing heavy local fallout.':'Everything inside is vaporised. It stays clear of the ground, so local fallout is light.'},
+   {k:'p20',nm:'Heavy blast · 20 psi',c:'#c81e1e',r:G(20,W,h),d:'Reinforced concrete buildings destroyed or severely damaged. Deaths approach 100%.'},
+   {k:'rad',nm:'Radiation · 500 rem',c:'#8b5cf6',r:grd(solveD(D=>dose(D,W),500),h),d:'Prompt dose of about 5 Sv. Without intensive care roughly half of those exposed die within weeks.'},
+   {k:'p5',nm:'Moderate blast · 5 psi',c:'#ff7a1a',r:G(5,W,h),d:'Most houses and commercial buildings collapse. Injuries universal, deaths widespread.'},
+   {k:'th',nm:'Thermal · 3rd-degree burns',c:'#e5487a',r:grd(solveD(D=>fluence(D,W,h),T[2]),h),d:`Full-thickness burns to exposed skin at ${T[2].toFixed(1)} cal/cm²; dry material ignites.`},
+   {k:'p1',nm:'Light blast · 1 psi',c:'#5d7fa3',r:G(1,W,h),d:'Windows shatter. Flying glass injures people far from ground zero.'}];
+  const rmax=Math.max(...rings.map(r=>r.r));
+  const r0=Math.max(0.003,0.015*Math.cbrt(W)),rE=rmax*2.2,N=180,rr=[],tt=[];let t=0,pr=0,pu=0;
+  for(let i=0;i<=N;i++){const r=r0*(rE/r0)**(i/N),p=psiAt(r,W,h),U=0.34*Math.sqrt(1+6*p/(7*14.7));if(i)t+=(r-pr)*2/(U+pu);else t=Math.hypot(r,h)/U;rr.push(r);tt.push(t);pr=r;pu=U}
+  const Hc=Math.min(70,2.93*W**0.285);
+  R={W,h,Rf,rings,rmax,rr,tt,Hc,T};
+ }
+ const tAt=d=>{const{rr,tt}=R;if(d<=rr[0])return tt[0]*d/rr[0];for(let i=1;i<rr.length;i++)if(d<=rr[i])return tt[i-1]+(tt[i]-tt[i-1])*(d-rr[i-1])/(rr[i]-rr[i-1]);return tt[tt.length-1]};
+ const rAt=t=>{const{rr,tt}=R;if(t<=tt[0])return rr[0]*t/tt[0];for(let i=1;i<tt.length;i++)if(t<=tt[i])return rr[i-1]+(rr[i]-rr[i-1])*(t-tt[i-1])/(tt[i]-tt[i-1]);return rr[rr.length-1]};
+ const ppk=()=>Math.min(cw,ch)/2*0.9/R.rmax*S.zoom;
+ const rnd=(a,b)=>{let s=(a*73856093^b*19349663)>>>0;s=s*16807%2147483647;s=s*16807%2147483647;return s/2147483647};
+ const riverY=x=>1.6+1.1*Math.sin(x/3.3)+0.45*Math.sin(x/1.3);
+ function city(p){
+  const key=[cw,ch,p.toFixed(5),C['--land']].join('|');if(key===cacheKey)return cache;
+  cache=document.createElement('canvas');cache.width=cw*dpr;cache.height=ch*dpr;const g=cache.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const X=x=>cw/2+x*p,Y=y=>ch/2+y*p,ex=cw/2/p,ey=ch/2/p;
+  g.fillStyle=C['--land'];g.fillRect(0,0,cw,ch);
+  const bs=0.22;
+  if(bs*p>=3.5){g.fillStyle=C['--blk'];const lim=18;
+   for(let gx=Math.floor(-Math.min(ex,lim)/bs);gx<=Math.ceil(Math.min(ex,lim)/bs);gx++)for(let gy=Math.floor(-Math.min(ey,lim)/bs);gy<=Math.ceil(Math.min(ey,lim)/bs);gy++){
+    if(gx%6===0||gy%6===0)continue;const x=gx*bs,y=gy*bs,r=Math.hypot(x-0.3,y+0.2);if(r>lim)continue;
+    if(Math.abs(y-riverY(x))<0.35)continue;const pr=0.1+0.85*Math.exp(-((r/6)**2));if(rnd(gx+500,gy+500)>pr)continue;
+    const w=bs*(0.62+0.2*rnd(gx,gy+9));g.fillRect(X(x-w/2),Y(y-w/2),w*p,w*p)}}
+  else{const gr=g.createRadialGradient(X(0.3),Y(-0.2),0,X(0.3),Y(-0.2),16*p);gr.addColorStop(0,C['--blk']);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(X(0.3),Y(-0.2),16*p,0,7);g.fill()}
+  g.strokeStyle=C['--water'];g.lineWidth=Math.max(3,0.35*p);g.lineCap='round';g.beginPath();for(let x=-ex-1;x<=ex+1;x+=Math.max(0.05,2/p)){const y=riverY(x);x===-ex-1?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y))}g.stroke();
+  g.strokeStyle=C['--road'];g.lineWidth=Math.min(7,Math.max(1.5,0.06*p));
+  for(let i=0;i<7;i++){const a=i/7*2*Math.PI+0.3;g.beginPath();g.moveTo(X(0.3),Y(-0.2));g.lineTo(X(0.3+200*Math.cos(a)),Y(-0.2+200*Math.sin(a)));g.stroke()}
+  g.beginPath();g.arc(X(0.3),Y(-0.2),8*p,0,7);g.stroke();
+  cacheKey=key;return cache;
+ }
+ function size(){const r=cv.getBoundingClientRect();if(!r.width)return false;dpr=devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return true}
+ function drawMap(shock,flash,fbk){
+  if(!ctx||!cw)return;const p=ppk(),X=x=>cw/2+x*p,Y=y=>ch/2+y*p;
+  ctx.drawImage(city(p),0,0,cw,ch);
+  const rs=[...R.rings].sort((a,b)=>b.r-a.r);
+  rs.forEach(r=>{let rad=r.r;if(r.k==='fb'&&fbk!=null)rad*=fbk;else if(shock!=null&&r.r>shock)return;if(rad<=0)return;
+   ctx.beginPath();ctx.arc(X(0),Y(0),rad*p,0,7);ctx.globalAlpha=r.k==='fb'?0.55:0.16;ctx.fillStyle=r.c;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeStyle=r.c;ctx.stroke()});
+  if(shock!=null){ctx.beginPath();ctx.arc(X(0),Y(0),shock*p,0,7);ctx.lineWidth=3;ctx.strokeStyle=C['--ink'];ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([])}
+  ctx.font='600 13px "IBM Plex Sans",sans-serif';ctx.lineJoin='round';
+  if(shock==null)R.rings.forEach((r,i)=>{const pr=r.r*p;if(pr<24)return;const a=-0.55-i*0.3,x=X(0)+pr*Math.cos(a),y=Y(0)+pr*Math.sin(a);if(x<10||x>cw-60||y<14||y>ch-8)return;const t=fmtD(r.r);ctx.lineWidth=4;ctx.strokeStyle=C['--bg'];ctx.strokeText(t,x+5,y-4);ctx.fillStyle=C['--ink'];ctx.fillText(t,x+5,y-4)});
+  ctx.strokeStyle=C['--ink'];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(0)-7,Y(0));ctx.lineTo(X(0)+7,Y(0));ctx.moveTo(X(0),Y(0)-7);ctx.lineTo(X(0),Y(0)+7);ctx.stroke();
+  if(S.probe){const px=X(S.probe.x),py=Y(S.probe.y);ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.arc(px,py,9,0,7);ctx.fillStyle=C['--cher'];ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=C['--bg'];ctx.stroke();
+   const t=fmtD(Math.hypot(S.probe.x,S.probe.y));const tx=px+14>cw-70?px-14-ctx.measureText(t).width:px+14;ctx.lineWidth=4;ctx.strokeStyle=C['--bg'];ctx.strokeText(t,tx,py+5);ctx.fillStyle=C['--ink'];ctx.fillText(t,tx,py+5)}
+  const target=cw/5/p,m=10**Math.floor(Math.log10(target)),L=[1,2,5,10].map(k=>k*m).filter(v=>v<=target).pop()||m;
+  const bx=16,by=ch-18;ctx.fillStyle=C['--ink'];ctx.fillRect(bx,by,L*p,4);const lt=fmtD(L);ctx.lineWidth=4;ctx.strokeStyle=C['--bg'];ctx.strokeText(lt,bx,by-7);ctx.fillText(lt,bx,by-7);
+  if(flash>0){ctx.fillStyle=`rgba(255,250,235,${flash})`;ctx.fillRect(0,0,cw,ch)}
+ }
+ function probeHTML(){
+  const W=R.W,h=R.h,d=Math.hypot(S.probe.x,S.probe.y),D=Math.hypot(d,h);
+  const p=psiAt(d,W,h),u=windMs(p),t=tAt(d),Q=fluence(D,W,h),rem=dose(D,W),T=R.T;
+  const pv=p>=20?'Reinforced concrete demolished':p>=10?'Most buildings destroyed':p>=5?'Most buildings collapse':p>=3?'Houses destroyed, serious injuries':p>=1?'Windows shatter, glass injuries':'Minor damage';
+  const qv=Q>=T[2]?'Third-degree burns':Q>=T[1]?'Second-degree burns':Q>=T[0]?'First-degree burns':'Below burn threshold';
+  const rv=rem>=1000?'Fatal within days':rem>=500?'About half fatal without care':rem>=100?'Radiation sickness likely':'No acute sickness';
+  const ps=p>=20000?'> 20,000':p<0.3?'< 0.3':p>=100?Math.round(p).toLocaleString():p.toFixed(p<10?1:0);
+  return`<h3>Gauge at ${fmtD(d)} <span style="font-weight:500;color:var(--mute);font-size:16px">(${fmtMi(d)})</span></h3><div class="gm">
+  <div><em>Peak overpressure</em><b class="num">${ps} psi</b><span>${pv}</span></div>
+  <div><em>Peak wind</em><b class="num">${p<0.3?'–':Math.round(u*2.237).toLocaleString()+' mph'}</b><span>${p<0.3?'Negligible':Math.round(u)+' m/s behind the shock front'}</span></div>
+  <div><em>Shock arrives</em><b class="num">${t<1?t.toFixed(2):t.toFixed(1)} s</b><span>The flash arrives instantly; the blast follows. Time to take cover.</span></div>
+  <div><em>Heat</em><b class="num">${Q>=100?Math.round(Q).toLocaleString():Q.toFixed(1)} cal/cm²</b><span>${qv}</span></div>
+  <div><em>Prompt radiation</em><b class="num">${rem>=1e5?'> 100,000':rem<1?'< 1':sig(rem)} rem</b><span>${rv}</span></div></div>`;
+ }
+ function table(){
+  $('#rhead').textContent=`Effects of ${fmtY(R.W)} ${R.h>0?`at ${fmtD(R.h)}`:'surface burst'}`;
+  $('#rt').innerHTML=`<thead><tr><th>Effect</th><th style="text-align:right">Radius</th><th style="text-align:right">Area km²</th><th>What happens</th></tr></thead><tbody>${R.rings.map(r=>`<tr><td data-l="Effect"><span class="sw" style="background:${r.c}"></span>${r.nm}</td><td class="n num" data-l="Radius">${r.r>0?fmtD(r.r):'not at ground'}</td><td class="n num" data-l="Area">${fmtA(Math.PI*r.r**2)}</td><td class="d">${r.d}</td></tr>`).join('')}</tbody>`;
+  const r5=R.rings.find(r=>r.k==='p5').r,r1=R.rings.find(r=>r.k==='p1').r;
+  $('#pop').innerHTML=`At ${S.dens.toLocaleString()} people per km², about <b>${fmtN(S.dens*Math.PI*r5*r5)}</b> people live inside the 5 psi ring and <b>${fmtN(S.dens*Math.PI*r1*r1)}</b> inside 1 psi. Cloud top reaches about <b>${R.Hc.toFixed(R.Hc<10?1:0)} km</b>. ${R.h<R.Rf?'The fireball touches the ground: expect heavy fallout downwind.':''}`;
+ }
+ function xsect(){
+  const s=$('#xs'),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;
+  const top=Math.max(R.Hc*1.18,R.h*1.4,1),r5=R.rings.find(r=>r.k==='p5').r,r1=R.rings.find(r=>r.k==='p1').r;
+  const m={l:50,r:14,t:14,b:34},iw=W-m.l-m.r,ih=Hh-m.t-m.b;const k=Math.min(ih/top,iw/(2*Math.max(r1,R.Hc*0.75)));
+  const cx=m.l+iw/2,gy=m.t+ih,X=x=>cx+x*k,Y=y=>gy-y*k;
+  const hr=R.Hc*0.32,cr=Math.min(R.Hc*0.55,iw/2/k);let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cher)" stop-opacity=".18"/><stop offset="1" stop-color="var(--cher)" stop-opacity=".03"/></linearGradient></defs><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="url(#sky)"/>`;
+  const stepK=([0.1,0.2,0.5,1,2,5,10,20,50].find(v=>top/v<=6)||100);for(let v=0;v<=top;v+=stepK){o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`}
+  [[8.85,'Everest'],[11,'Airliner cruise']].forEach(([a,n])=>{if(a<top*0.95&&Y(a)>m.t+14)o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${m.l+6}" y="${Y(a)-5}" font-size="13" fill="var(--mute)">${n} ${a} km</text>`});
+  const base=Math.max(R.h,0);const sw=Math.max(R.Hc*0.06,2/k);
+  o+=`<path d="M${X(-sw)} ${Y(base)}L${X(-sw*1.6)} ${Y(R.Hc-hr*1.2)}L${X(sw*1.6)} ${Y(R.Hc-hr*1.2)}L${X(sw)} ${Y(base)}Z" fill="#9aa3ad" opacity=".75"/>`;
+  o+=`<ellipse cx="${cx}" cy="${Y(R.Hc-hr)}" rx="${cr*k}" ry="${hr*k}" fill="#b9a596" opacity=".9"/><ellipse cx="${cx}" cy="${Y(R.Hc-hr*0.7)}" rx="${cr*k*0.75}" ry="${hr*k*0.6}" fill="#d9c7b8" opacity=".9"/>`;
+  o+=`<circle cx="${cx}" cy="${Y(R.h)}" r="${Math.max(3,R.Rf*k)}" fill="#ffd23f" stroke="#ff7a1a" stroke-width="2"/>`;
+  o+=`<rect x="${m.l}" y="${gy}" width="${iw}" height="6" fill="var(--ink)"/>`;
+  [[r1,'#5d7fa3'],[r5,'#ff7a1a']].forEach(([r,c])=>{const rr=Math.min(r,iw/2/k);o+=`<line x1="${X(-rr)}" x2="${X(rr)}" y1="${gy+3}" y2="${gy+3}" stroke="${c}" stroke-width="6"/>`;});
+  o+=`<text x="${cx}" y="${gy+26}" text-anchor="middle" font-size="13" fill="var(--mute)">Altitude in km; ground bars show 5 psi and 1 psi reach</text>`;
+  o+=`<text x="${Math.min(cx+cr*k+8,m.l+iw-4)}" y="${Y(R.Hc)+4}" text-anchor="${cx+cr*k+120>m.l+iw?'end':'start'}" font-size="14" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">Cloud top ${R.Hc.toFixed(R.Hc<10?1:0)} km</text>`;
+  s.innerHTML=o;
+ }
+ function opChart(){
+  const s=$('#op'),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;
+  const m={l:54,r:16,t:16,b:40},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
+  const d0=Math.max(0.01,0.02*Math.cbrt(R.W)),d1=Math.max(G(0.5,R.W,R.h),d0*10)*1.3;const pts=[];for(let i=0;i<=120;i++){const d=d0*(d1/d0)**(i/120);pts.push([d,psiAt(d,R.W,R.h)])}
+  const pmax=Math.min(20000,Math.max(30,...pts.map(q=>q[1]))*1.4),pmin=0.3;
+  const X=d=>m.l+Math.log(d/d0)/Math.log(d1/d0)*iw,Y=p=>m.t+(1-Math.log(Math.max(p,pmin)/pmin)/Math.log(pmax/pmin))*ih;
+  let o='';[1,10,100,1000,10000].filter(v=>v<pmax).forEach(v=>{o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v.toLocaleString()}</text>`});
+  const tk=[];for(let e=-3;e<=3;e++)[1,2,5].forEach(k=>{const v=k*10**e;if(v>=d0&&v<=d1)tk.push(v)});const tks=W<520?tk.filter((_,i)=>i%2===0):tk;
+  tks.forEach(v=>{o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)"/><text x="${X(v)}" y="${m.t+ih+18}" text-anchor="middle" font-size="13" fill="var(--mute)">${v<1?v*1000+' m':v+' km'}</text>`});
+  [[20,'#c81e1e'],[5,'#ff7a1a'],[1,'#5d7fa3']].forEach(([v,c])=>{o+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${m.l+iw-4}" y="${Y(v)-5}" text-anchor="end" font-size="13" font-weight="600" fill="${c}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${v} psi</text>`});
+  o+=`<path d="${pts.filter(q=>q[1]>=pmin).map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="var(--fire)" stroke-width="3"/>`;
+  const pd=Math.hypot(S.probe.x,S.probe.y),pp=psiAt(pd,R.W,R.h);if(pd>=d0&&pd<=d1&&pp>=pmin)o+=`<circle cx="${X(pd)}" cy="${Y(pp)}" r="7" fill="var(--cher)" stroke="var(--bg)" stroke-width="2.5"/>`;
+  o+=`<text x="${m.l+iw/2}" y="${Hh-6}" text-anchor="middle" font-size="13" fill="var(--mute)">Ground distance (log scale); overpressure in psi</text>`;
+  s.innerHTML=o;
+ }
+ function ui(){
+  $('#lyld').value=yToV(S.W,0.01,100000);$('#lyo').textContent=fmtY(S.W);
+  $$('input[name=bm]').forEach(i=>i.checked=i.value===S.mode);
+  const hm=hmax(),h=H();$('#lhob').value=Math.round(Math.min(1,h/hm)*1000);$('#lhob').disabled=S.mode!=='custom';$('#lho').textContent=S.mode==='surface'?'ground':fmtD(h);
+ }
+ function all(){compute();ui();table();$('#gauge').innerHTML=probeHTML();if(!anim){if(size())drawMap(null,0,null)}xsect();opChart();$('#clock').textContent=S.label||''}
+ function boom(){
+  if(anim)cancelAnimationFrame(anim.raf);
+  if(RM.matches){anim=null;all();return}
+  size();const tEnd=tAt(R.rings.find(r=>r.k==='p1').r)*1.04,dur=Math.min(7000,3200+700*Math.log10(Math.max(1,R.W))),st=performance.now();
+  anim={raf:0};const step=now=>{const pr=Math.min(1,(now-st)/dur),tr=tEnd*pr**1.6;drawMap(rAt(tr),Math.max(0,0.95-pr*7),Math.min(1,pr*9));$('#clock').textContent=`t + ${tr<10?tr.toFixed(2):tr.toFixed(1)} s`;
+   if(pr<1)anim.raf=requestAnimationFrame(step);else{anim=null;drawMap(null,0,null);$('#clock').textContent=`Shock passed the 1 psi ring at t + ${tEnd.toFixed(1)} s`}};anim.raf=requestAnimationFrame(step);
+ }
+ function opts(){$('#lpre').innerHTML=`<option value="">Choose…</option>`+PRE.map((g,gi)=>`<optgroup label="${g[0]}">${g[1].map((p,i)=>`<option value="${gi}-${i}">${p[0]}</option>`).join('')}</optgroup>`).join('')+(arsenal.length?`<optgroup label="Your designs">${arsenal.map((a,i)=>`<option value="a-${i}">${esc(a.name)} · ${fmtY(a.W)}</option>`).join('')}</optgroup>`:'')}
+ function load(o){S.W=o.W;S.mode=o.mode;if(o.h!=null)S.hc=o.h;else if(o.mode==='custom')S.hc=hopt(5,o.W);S.zoom=1;S.label=o.label||'';const r=Math.max(0.05,G(5,S.W,H())*1.15);S.probe={x:r*0.8,y:-r*0.6};compute();if(!$('#v-lab').hidden){all();boom()}else{S.pend=true;all()}}
+ $('#lpre').addEventListener('change',e=>{const v=e.target.value;if(!v)return;if(v[0]==='a'){const a=arsenal[+v.slice(2)];load({W:a.W,mode:a.del==='device'?'surface':'air',label:a.name})}else{const[g,i]=v.split('-').map(Number),p=PRE[g][1][i];load({W:p[1],mode:p[2],h:p[3]||null,label:p[0]})}});
+ $('#lyld').addEventListener('input',e=>{S.W=vToY(+e.target.value,0.01,100000);S.label='';all()});
+ $$('input[name=bm]').forEach(i=>i.addEventListener('change',()=>{if(S.mode!=='custom'&&i.value==='custom')S.hc=H()||hopt(5,S.W);S.mode=i.value;all()}));
+ $('#lhob').addEventListener('input',e=>{S.hc=+e.target.value/1000*hmax();all()});
+ $('#ldens').addEventListener('input',e=>{S.dens=Math.max(0,+e.target.value||0);table()});
+ $('#lform').addEventListener('submit',e=>{e.preventDefault();boom()});
+ $('#zin').onclick=()=>{S.zoom=Math.min(40,S.zoom*1.6);all()};$('#zout').onclick=()=>{S.zoom=Math.max(0.25,S.zoom/1.6);all()};$('#zfit').onclick=()=>{S.zoom=1;all()};
+ cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),p=ppk();S.probe={x:(e.clientX-r.left-cw/2)/p,y:(e.clientY-r.top-ch/2)/p};$('#gauge').innerHTML=probeHTML();if(!anim)drawMap(null,0,null);opChart()});
+ const ro=new ResizeObserver(()=>{if(R&&!$('#v-lab').hidden){if(size()&&!anim)drawMap(null,0,null);xsect();opChart()}});ro.observe($('.mapfig'));ro.observe($('#xsf'));ro.observe($('#opf'));
+ return{all,load,opts,recolour(){colours();cacheKey='';if(R&&!$('#v-lab').hidden)all()},show(){colours();cacheKey='';all();if(S.pend){S.pend=false;boom()}}};
+})();
+
+/* ---------- chain reaction bench ---------- */
+const chain=(()=>{
+ const cv=$('#chaincv');let ctx,W=0,Hh=0,R=0,R0=0,nr=4,v=3,nuc=[],neu=[],frag=[],hist=[],raf=0,st={f:0,e:0,end:0},fr=0;const Q=0.11;
+ const ui={m:$('#cmass'),c:$('#ccomp'),r:$('#crefl')};
+ function size(){const b=cv.getBoundingClientRect();if(!b.width)return false;const d=devicePixelRatio||1;W=b.width;Hh=b.height;cv.width=W*d;cv.height=Hh*d;ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return true}
+ function reset(){if(!size())return;const N=+ui.m.value,rho=+ui.c.value;R0=Math.min(W,Hh-70)*0.3;R=R0*Math.sqrt(N/150/rho);nr=R0*0.03;v=R0/45;
+  nuc=[];for(let i=0;i<N;i++){let x,y;do{x=(Math.random()*2-1)*R;y=(Math.random()*2-1)*R}while(x*x+y*y>R*R);nuc.push({x,y,a:1})}
+  neu=[];frag=[];hist=[];st={f:0,e:0,end:0};fr=0;$('#cmo').textContent=N+' nuclei';$('#cco').textContent='×'+rho.toFixed(1);readout()}
+ function fire(n){for(let i=0;i<n;i++){const a=Math.random()*6.283;neu.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:-1})}start()}
+ function readout(){$('#cf').textContent=st.f;$('#ce').textContent=st.e;const k=st.end>=15?2.5*st.f/st.end:null;$('#ck').textContent=k==null?'–':k.toFixed(2);
+  const alive=nuc.filter(n=>n.a).length;$('#cstat').textContent=k==null?(neu.length?'Counting…':st.f||st.e?`The chain died out after ${st.f} fission${st.f===1?'':'s'}: subcritical.`:'Fire neutrons to start.'):!neu.length&&st.f>0?`Reaction over: ${Math.round(st.f/nuc.length*100)}% of nuclei fissioned. ${k>1.05?'A real weapon blows apart long before using most of its fuel.':''}`:k<0.95?'Subcritical: each generation is smaller, so the chain dies out.':k<=1.05?'About critical: the population holds steady, as in a reactor.':'Supercritical: the population grows each generation.'}
+ function tick(){
+  const c=getComputedStyle(cv),ink=c.color;const X=W/2,Y=(Hh-60)/2;
+  const nxt=[];for(const n of neu){n.x+=n.vx;n.y+=n.vy;const d=Math.hypot(n.x,n.y);
+   if(d>R+2*nr){if(ui.r.checked&&Math.random()<0.5){const ux=n.x/d,uy=n.y/d,dt=n.vx*ux+n.vy*uy;n.vx-=2*dt*ux;n.vy-=2*dt*uy;n.x-=ux*nr;n.y-=uy*nr}else{st.e++;st.end++;continue}}
+   let hit=-1;for(let i=0;i<nuc.length;i++){const q=nuc[i];if(!q.a)continue;const dx=q.x-n.x,dy=q.y-n.y;if(dx*dx+dy*dy<nr*nr*1.2){if(i!==n.l){n.l=i;if(Math.random()<Q)hit=i}break}}
+   if(hit>=0){const q=nuc[hit];q.a=0;st.f++;st.end++;frag.push({x:q.x,y:q.y,t:0});const k=Math.random()<0.5?2:3;for(let j=0;j<k&&nxt.length+neu.length<700;j++){const a=Math.random()*6.283;nxt.push({x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:hit})}}else nxt.push(n)}
+  neu=nxt;fr++;if(fr%3===0){hist.push(neu.length);if(hist.length>220)hist.shift()}
+  ctx.clearRect(0,0,W,Hh);
+  if(ui.r.checked){ctx.beginPath();ctx.arc(X,Y,R+2*nr+6,0,7);ctx.lineWidth=10;ctx.strokeStyle='rgba(122,134,149,.55)';ctx.stroke()}
+  ctx.beginPath();ctx.arc(X,Y,R+nr,0,7);ctx.setLineDash([4,5]);ctx.lineWidth=1;ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  const fc=col('--fire'),cc=col('--cher');ctx.fillStyle=fc;for(const q of nuc)if(q.a){ctx.beginPath();ctx.arc(X+q.x,Y+q.y,nr*0.9,0,7);ctx.fill()}
+  frag=frag.filter(f=>f.t<30);for(const f of frag){f.t++;ctx.globalAlpha=1-f.t/30;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(X+f.x,Y+f.y,nr*0.6+f.t*0.6,0,7);ctx.fill()}ctx.globalAlpha=1;
+  ctx.fillStyle=cc;for(const n of neu){ctx.beginPath();ctx.arc(X+n.x,Y+n.y,2.2,0,7);ctx.fill()}
+  const gy=Hh-14,gh=44,mx=Math.max(10,...hist);ctx.font='500 13px "IBM Plex Sans",sans-serif';ctx.fillStyle=ink;ctx.globalAlpha=.7;ctx.fillText('Neutrons in flight',14,gy-gh-6);ctx.globalAlpha=1;
+  ctx.beginPath();hist.forEach((h,i)=>{const x=14+i*(W-28)/220,y=gy-h/mx*gh;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=cc;ctx.lineWidth=2;ctx.stroke();
+  if(fr%8===0)readout();
+  if(neu.length||frag.length)raf=requestAnimationFrame(tick);else{raf=0;readout()}
+ }
+ function start(){if(!raf&&ctx)raf=requestAnimationFrame(tick)}
+ ui.m.addEventListener('input',reset);ui.c.addEventListener('input',reset);ui.r.addEventListener('change',()=>{if(!raf)reset()});
+ $('#cfire').onclick=()=>{if(!neu.length&&st.f>nuc.length*0.3)reset();fire(4)};$('#creset').onclick=()=>{cancelAnimationFrame(raf);raf=0;reset();tick()};
+ const ro=new ResizeObserver(()=>{if(!$('#v-primer').hidden&&!raf){reset();tick()}});ro.observe(cv.parentElement);
+ return{show(){if(!ctx||!W){reset()}if(!neu.length&&!st.f){reset();fire(3)}else start()},stop(){cancelAnimationFrame(raf);raf=0}};
+})();
+$('#chaincv').style.color='var(--ink)';
+
+/* ---------- test record ---------- */
+const STATES=[['United States',1945,1952,''],['Soviet Union',1949,1955,''],['United Kingdom',1952,1957,''],['France',1960,1968,''],['China',1964,1967,''],['India',1974,1998,'claimed'],['Pakistan',1998,null,''],['North Korea',2006,2017,'claimed']];
+const yx=y=>(y-1940)/(2025-1940)*100;
+$('#tax').innerHTML=[1945,1960,1975,1990,2005,2020].map(y=>`<span style="left:${yx(y)}%">${y}</span>`).join('');
+$('#tl').innerHTML=STATES.map(([n,f,h,c])=>`<div class="tlr"><span class="nm">${n}</span><div class="tk">${h?`<i class="bar" style="left:${yx(f)}%;width:${yx(h)-yx(f)}%"></i>`:''}<i class="f" style="left:${yx(f)}%" title="${f}"></i>${h?`<i class="h" style="left:${yx(h)}%" title="${h}"></i>`:''}<span class="yl" style="left:calc(${yx(h||f)}% + 14px)">${h?`${h-f} yr${c?' · '+c:''}`:'fission only'}</span></div></div>`).join('');
+const TESTS=[
+ ['Trinity','16 Jul 1945','US','Implosion, plutonium',25,'custom',0.03,'First nuclear explosion, New Mexico. Tower shot.'],
+ ['Little Boy','6 Aug 1945','US','Gun-type, uranium',15,'custom',0.58,'Hiroshima. Used without a prior test.'],
+ ['Fat Man','9 Aug 1945','US','Implosion, plutonium',21,'custom',0.503,'Nagasaki.'],
+ ['RDS-1','29 Aug 1949','USSR','Implosion, plutonium',22,'custom',0.03,'Closely followed the Fat Man design.'],
+ ['Greenhouse Item','24 May 1951','US','Boosted fission',45.5,'custom',0.06,'First test of fusion boosting.'],
+ ['Ivy Mike','1 Nov 1952','US','Two-stage, liquid deuterium',10400,'surface',0,'First Teller–Ulam test; erased the island of Elugelab.'],
+ ['Hurricane','3 Oct 1952','UK','Implosion, plutonium',25,'surface',0,"Detonated inside a ship's hull, Monte Bello Islands."],
+ ['Castle Bravo','1 Mar 1954','US','Two-stage, lithium deuteride',15000,'surface',0,'Predicted 6 Mt; the largest US test and a fallout disaster.'],
+ ['RDS-37','22 Nov 1955','USSR','Two-stage',1600,'custom',1.55,'First Soviet two-stage test, air-dropped.'],
+ ['Grapple X','8 Nov 1957','UK','Two-stage',1800,'custom',2.25,'First British megaton success, Christmas Island.'],
+ ['Gerboise Bleue','13 Feb 1960','France','Implosion, plutonium',70,'custom',0.1,'First French test, Algerian Sahara.'],
+ ['Tsar Bomba','30 Oct 1961','USSR','Three-stage',50000,'custom',4,'Largest explosion ever; designed for 100 Mt, fired at half.'],
+ ['596','16 Oct 1964','China','Implosion, uranium',22,'custom',0.102,'First Chinese test, Lop Nur.'],
+ ['Test No. 6','17 Jun 1967','China','Two-stage',3300,'custom',2.96,"32 months after China's first fission test."],
+ ['Canopus','24 Aug 1968','France','Two-stage',2600,'custom',0.52,'Suspended from a balloon over Fangataufa.']];
+$('#tt').innerHTML=`<thead><tr><th>Explosion</th><th>Date</th><th>State</th><th>Design</th><th style="text-align:right">Yield</th><th>Burst</th><th></th></tr></thead><tbody>${TESTS.map((t,i)=>`<tr><td data-l="Explosion"><b>${t[0]}</b><div class="d">${t[7]}</div></td><td data-l="Date" class="num">${t[1]}</td><td data-l="State">${t[2]}</td><td data-l="Design">${t[3]}</td><td data-l="Yield" class="n num">${fmtY(t[4])}</td><td data-l="Burst" class="num">${t[5]==='surface'?'Surface':fmtD(t[6])}</td><td><button class="btn" type="button" data-i="${i}">Open in lab</button></td></tr>`).join('')}</tbody>`;
+$('#tt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TESTS[+b.dataset.i];lab.load({W:t[4],mode:t[5],h:t[6],label:t[0]});location.hash='#lab'});
+
+/* ---------- routing & boot ---------- */
+const VIEWS=['primer','bureau','lab','record'];
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='bureau';
+ $$('.view').forEach(v=>v.hidden=v.id!=='v-'+h);$$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
+ if(h==='lab')lab.show();if(h==='primer')chain.show();else chain.stop();scrollTo(0,0)}
+addEventListener('hashchange',route);
+new MutationObserver(()=>lab.recolour()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>lab.recolour());
+lab.opts();render('imp');route();
+}
+</script>
+</body>
+</html>
